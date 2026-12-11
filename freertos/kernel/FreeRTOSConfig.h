@@ -35,6 +35,10 @@
 #define configCHECK_FOR_STACK_OVERFLOW 2
 #define configUSE_MALLOC_FAILED_HOOK   1
 
+// Lets `vTaskGetInfo()` report the bounds of the stack of a task, which is how
+// embedders find how much stack they have.
+#define configUSE_TRACE_FACILITY 1
+
 #define INCLUDE_uxTaskPriorityGet        1
 #define INCLUDE_vTaskDelay               1
 #define INCLUDE_vTaskDelete              1
