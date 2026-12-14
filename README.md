@@ -21,7 +21,18 @@ Pass the path of a toolchain file to CMake when configuring a build:
 cmake -S . -B build --toolchain <path>
 ```
 
-Projects that are added with `ExternalProject_Add()` are configured with the same toolchain, unless they name a toolchain or compiler of their own.
+Projects that are added with `ExternalProject_Add()` are configured with the same toolchain and minimum system version, unless they name a toolchain or compiler of their own.
+
+### Minimum system version
+
+The toolchains for Apple platforms and Android build for a minimum version of their system, which a build can raise or lower:
+
+| Platform | Variable                      | Default                               | Example                              |
+| :------- | :---------------------------- | :------------------------------------ | :----------------------------------- |
+| macOS    | `CMAKE_OSX_DEPLOYMENT_TARGET` | `13.0`                                | `-DCMAKE_OSX_DEPLOYMENT_TARGET=14.4` |
+| iOS      | `CMAKE_OSX_DEPLOYMENT_TARGET` | `15.0`                                | `-DCMAKE_OSX_DEPLOYMENT_TARGET=18.0` |
+| watchOS  | `CMAKE_OSX_DEPLOYMENT_TARGET` | `10.0`, or `26.0` for `watchos-arm64` | `-DCMAKE_OSX_DEPLOYMENT_TARGET=11.0` |
+| Android  | `ANDROID_PLATFORM`            | `android-29`                          | `-DANDROID_PLATFORM=android-31`      |
 
 ### Host toolchain
 

@@ -1,5 +1,7 @@
 include_guard()
 
+include("${CMAKE_CURRENT_LIST_DIR}/../node/find-node.cmake")
+
 include("${CMAKE_CURRENT_LIST_DIR}/../llvm/find-llvm.cmake")
 
 find_llvm_runtime(clang clang++ clang-scan-deps llvm-ar llvm-ranlib lld)
@@ -11,7 +13,7 @@ function(find_wasi_sysroot target result)
     return()
   endif()
 
-  find_program(node NAMES node)
+  find_node()
 
   if(NOT node)
     message(FATAL_ERROR "Cannot find 'node', which is needed to resolve 'wasi-sysroot'")

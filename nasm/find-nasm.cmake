@@ -1,5 +1,7 @@
 include_guard()
 
+include("${CMAKE_CURRENT_LIST_DIR}/../node/find-node.cmake")
+
 # Resolve every tool in one call, as toolchain files are re-evaluated with an
 # empty cache for each `try_compile()`.
 function(find_nasm_runtime)
@@ -7,7 +9,7 @@ function(find_nasm_runtime)
     return()
   endif()
 
-  find_program(node NAMES node)
+  find_node()
 
   if(NOT node)
     message(FATAL_ERROR "Cannot find 'node', which is needed to resolve 'nasm-runtime'")
