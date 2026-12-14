@@ -3,6 +3,7 @@ const {
   compile,
   emulate,
   excludes,
+  minimum,
   output,
   reconfigure,
   sanitize,
@@ -179,6 +180,12 @@ compile('test/fixtures/c/static-executable', {
 // the caller names a compiler of its own.
 compile('test/fixtures/external-project')
 compile('test/fixtures/external-project-compiler')
+
+// A project can turn off searching PATH, as Qt does for the projects of its
+// `try_compile()` checks, which still evaluate the toolchain.
+compile('test/fixtures/try-compile-without-path', {
+  targets: ['android-arm64', 'darwin-arm64', 'ios-arm64-simulator', 'linux-x64', 'win32-x64']
+})
 
 // Archives of LTO objects hold bitcode, which only an archiver that matches the
 // compiler can index.
@@ -369,3 +376,11 @@ for (const tool of ['llvm-ar', 'llvm-ranlib']) {
     ]
   })
 }
+
+// The lowest version of the system reaches the compiler and external projects.
+minimum('test/fixtures/minimum-version', {
+  android: { variable: 'ANDROID_PLATFORM', value: 'android-30', expected: 30 },
+  darwin: { variable: 'CMAKE_OSX_DEPLOYMENT_TARGET', value: '14.4', expected: 140400 },
+  ios: { variable: 'CMAKE_OSX_DEPLOYMENT_TARGET', value: '17.0', expected: 170000 },
+  watchos: { variable: 'CMAKE_OSX_DEPLOYMENT_TARGET', value: '26.1', expected: 260100 }
+})

@@ -1,11 +1,13 @@
 include_guard()
 
+include("${CMAKE_CURRENT_LIST_DIR}/../node/find-node.cmake")
+
 function(find_picolibc_sysroot target result)
   if(DEFINED CACHE{${result}})
     return()
   endif()
 
-  find_program(node NAMES node)
+  find_node()
 
   if(NOT node)
     message(FATAL_ERROR "Cannot find 'node', which is needed to resolve 'picolibc-sysroot'")

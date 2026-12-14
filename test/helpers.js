@@ -319,3 +319,31 @@ exports.reconfigure = function reconfigure(fixture, tool, opts = {}) {
     }
   )
 }
+
+// A build configured again reads the toolchain with the cache of the first
+// configure, which holds the minimum version as well. The build starts empty,
+// as an external project left from an earlier run keeps its own cache.
+exports.minimum = function minimum(fixture, versions) {
+  const targets = Object.keys(toolchains).filter((target) => target.split('-')[0] in versions)
+
+  each(
+    targets,
+    (target) => `${fixture}, ${target}`,
+    async (t, target, toolchain) => {
+      const { variable, value, expected } = versions[target.split('-')[0]]
+
+      fs.rmSync(path.resolve(__dirname, '..', fixture, 'build', target), {
+        recursive: true,
+        force: true
+      })
+
+      const build = await generate(t, fixture, target, toolchain, {
+        args: [`-D${variable}=${value}`, `-DEXPECTED_MINIMUM_VERSION=${expected}`]
+      })
+
+      await run(t, [build])
+
+      await run(t, ['--build', build])
+    }
+  )
+}

@@ -1,5 +1,7 @@
 include_guard()
 
+include("${CMAKE_CURRENT_LIST_DIR}/../node/find-node.cmake")
+
 # Resolve every tool in one call, as toolchain files are re-evaluated with an
 # empty cache for each `try_compile()`. A cache written before a tool was first
 # requested lacks it, so any tool missing from the cache is resolved even when
@@ -17,7 +19,7 @@ function(find_llvm_runtime)
     return()
   endif()
 
-  find_program(node NAMES node)
+  find_node()
 
   if(NOT node)
     message(FATAL_ERROR "Cannot find 'node', which is needed to resolve 'llvm-runtime'")

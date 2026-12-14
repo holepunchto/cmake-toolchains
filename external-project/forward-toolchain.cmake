@@ -4,7 +4,8 @@ include(ExternalProject)
 
 # `ExternalProject_Add()` configures a CMake project without the toolchain of
 # the project adding it, which leaves the compiler to whatever the host has.
-# Passing the toolchain as a cache default lets one the caller names win.
+# Passing the toolchain, and the lowest version of the system that it targets,
+# as cache defaults lets ones the caller names win.
 #
 # A caller that names a compiler instead is left alone too, as the compiler a
 # toolchain sets would otherwise override it.
@@ -32,6 +33,12 @@ function(ExternalProject_Add name)
 
   if(forward)
     string(APPEND args " CMAKE_CACHE_DEFAULT_ARGS [==[-DCMAKE_TOOLCHAIN_FILE:FILEPATH=${CMAKE_TOOLCHAIN_FILE}]==]")
+
+    foreach(variable IN ITEMS CMAKE_OSX_DEPLOYMENT_TARGET ANDROID_PLATFORM)
+      if(${variable})
+        string(APPEND args " [==[-D${variable}:STRING=${${variable}}]==]")
+      endif()
+    endforeach()
   endif()
 
   cmake_language(EVAL CODE "_ExternalProject_Add(${args})")
