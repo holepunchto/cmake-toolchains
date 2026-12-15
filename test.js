@@ -187,6 +187,12 @@ compile('test/fixtures/try-compile-without-path', {
   targets: ['android-arm64', 'darwin-arm64', 'ios-arm64-simulator', 'linux-x64', 'win32-x64']
 })
 
+// A project can find the package before project(), when CMake doesn't yet know
+// the processor of the host.
+compile('test/fixtures/host-toolchain', {
+  targets: ['android-arm64', 'ios-arm64-simulator', 'linux-x64', 'win32-x64']
+})
+
 // Archives of LTO objects hold bitcode, which only an archiver that matches the
 // compiler can index.
 archive('test/fixtures/lto', {
