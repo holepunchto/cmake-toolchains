@@ -94,9 +94,9 @@ The FreeRTOS toolchains can also run executables on a board, through a debug pro
 cmake -S . -B build --toolchain freertos-armv8m.cmake -DFREERTOS_BOARD=rp2350
 ```
 
-| Toolchain         | Board    | Example                 | Clock   | Flash | RAM     | Debug probe |
-| :---------------- | :------- | :---------------------- | :------ | :---- | :------ | :---------- |
-| `freertos-armv8m` | `rp2350` | Raspberry Pi Pico 2     | 150 MHz | 4 MiB | 520 KiB | CMSIS-DAP   |
+| Toolchain         | Board    | Example             | Clock   | Flash | RAM     | Debug probe |
+| :---------------- | :------- | :------------------ | :------ | :---- | :------ | :---------- |
+| `freertos-armv8m` | `rp2350` | Raspberry Pi Pico 2 | 150 MHz | 4 MiB | 520 KiB | CMSIS-DAP   |
 
 As under QEMU, executables use semihosting for their console, command line and exit status, which OpenOCD provides. This requires `openocd` on `PATH`, built with support for the board.
 
