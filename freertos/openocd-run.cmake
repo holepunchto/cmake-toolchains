@@ -1,13 +1,16 @@
 # Writes an executable to the flash of a board and runs it, exiting with its
 # status, when invoked as:
 #
-#   cmake [-DHOST=<destination>] [-DSERIAL=<serial>] -P openocd-run.cmake \
+#   cmake [-DHOST=<destination>] [-DSERIAL=<serial>] [-DPROGRAM=<command>] \
+#     [-DBINARY=<address> -DOBJCOPY=<objcopy>] -P openocd-run.cmake \
 #     <openocd> [<option>...] -- <executable> [<arg>...]
 #
-# With HOST, the executable is copied there with scp and OpenOCD runs there
-# through ssh. SERIAL picks the debug probe when more than one is attached. The
-# executable and its arguments are handed to it as its command line through
-# semihosting, which splits the command line on spaces.
+# PROGRAM is the OpenOCD command that writes the executable, `program` unless
+# given. With BINARY, the executable is first converted to a raw image, which is
+# written at that address. With HOST, the file to write is copied there with scp
+# and OpenOCD runs there through ssh. SERIAL picks the debug probe when more
+# than one is attached. The executable and its arguments are handed to it as its
+# command line through semihosting, which splits the command line on spaces.
 
 set(openocd)
 set(executable)
@@ -44,6 +47,21 @@ if(NOT executable)
   message(FATAL_ERROR "Usage: cmake -P openocd-run.cmake <openocd> [<option>...] -- <executable> [<arg>...]")
 endif()
 
+if(NOT PROGRAM)
+  set(PROGRAM program)
+endif()
+
+set(image "${executable}")
+
+if(BINARY)
+  set(image "${executable}.bin")
+
+  execute_process(
+    COMMAND "${OBJCOPY}" -O binary --gap-fill 0xff "${executable}" "${image}"
+    COMMAND_ERROR_IS_FATAL ANY
+  )
+endif()
+
 if(HOST)
   execute_process(
     COMMAND ssh "${HOST}" mktemp -d
@@ -52,14 +70,14 @@ if(HOST)
     COMMAND_ERROR_IS_FATAL ANY
   )
 
-  cmake_path(GET executable FILENAME name)
+  cmake_path(GET image FILENAME name)
 
   execute_process(
-    COMMAND scp -q "${executable}" "${HOST}:${directory}/${name}"
+    COMMAND scp -q "${image}" "${HOST}:${directory}/${name}"
     COMMAND_ERROR_IS_FATAL ANY
   )
 
-  set(executable "${directory}/${name}")
+  set(image "${directory}/${name}")
 endif()
 
 list(POP_FRONT openocd program)
@@ -74,7 +92,7 @@ list(JOIN args " " cmdline)
 
 list(APPEND command
   -c init
-  -c "program ${executable} verify"
+  -c "${PROGRAM} ${image} ${BINARY} verify"
   -c "arm semihosting enable"
   -c "arm semihosting_cmdline ${executable} ${cmdline}"
   -c "reset run"
@@ -94,9 +112,9 @@ if(HOST)
   # the start of the command line so that it doesn't match this shell, whose
   # command line contains the same text.
   if(SERIAL)
-    set(stale "^openocd .*adapter serial ${SERIAL}")
+    set(stale "^[^ ]*openocd .*adapter serial ${SERIAL}")
   else()
-    set(stale "^openocd ")
+    set(stale "^[^ ]*openocd ")
   endif()
 
   # Newlines separate the commands, as CMake would split the list on `;`.

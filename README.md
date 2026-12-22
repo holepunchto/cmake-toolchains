@@ -94,13 +94,14 @@ The FreeRTOS toolchains can also run executables on a board, through a debug pro
 cmake -S . -B build --toolchain freertos-armv8m.cmake -DFREERTOS_BOARD=rp2350
 ```
 
-| Toolchain         | Board    | Example             | Clock   | Flash | RAM     | Debug probe |
-| :---------------- | :------- | :------------------ | :------ | :---- | :------ | :---------- |
-| `freertos-armv8m` | `rp2350` | Raspberry Pi Pico 2 | 150 MHz | 4 MiB | 520 KiB | CMSIS-DAP   |
+| Toolchain          | Board     | Example             | Tick timer | Flash  | RAM     | Debug probe       | OpenOCD                                                   |
+| :----------------- | :-------- | :------------------ | :--------- | :----- | :------ | :---------------- | :-------------------------------------------------------- |
+| `freertos-armv8m`  | `rp2350`  | Raspberry Pi Pico 2 | 150 MHz    | 4 MiB  | 520 KiB | CMSIS-DAP         | [Raspberry Pi's](https://github.com/raspberrypi/openocd)  |
+| `freertos-riscv32` | `esp32c5` | ESP32-C5            | 192 MHz    | 16 MiB | 377 KiB | Built-in USB JTAG | [Espressif's](https://github.com/espressif/openocd-esp32) |
 
-As under QEMU, executables use semihosting for their console, command line and exit status, which OpenOCD provides. This requires `openocd` on `PATH`, built with support for the board.
+As under QEMU, executables use semihosting for their console, command line and exit status, which OpenOCD provides. This requires `openocd` on `PATH`, built with support for the board. To run another OpenOCD than the one on `PATH`, such as Espressif's alongside Raspberry Pi's, pass its path with `-DFREERTOS_OPENOCD=<path>`.
 
-When the probe is attached to another machine, pass its SSH destination with `-DFREERTOS_OPENOCD_HOST=<destination>`. Each test is then copied there with `scp`, and OpenOCD runs there through `ssh`, which must work without a password prompt. When more than one probe is attached, pass the serial number of the one to use with `-DFREERTOS_OPENOCD_SERIAL=<serial>`.
+When the probe is attached to another machine, pass its SSH destination with `-DFREERTOS_OPENOCD_HOST=<destination>`. Each test is then copied there with `scp`, and OpenOCD runs there through `ssh`, which must work without a password prompt. `FREERTOS_OPENOCD` is then a path on that machine. When more than one probe is attached, pass the serial number of the one to use with `-DFREERTOS_OPENOCD_SERIAL=<serial>`.
 
 ## License
 
