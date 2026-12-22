@@ -65,8 +65,10 @@ freertos_qemu_assert(const char *file, int line);
 #elif defined(__arm__)
 
 // The `mps2-an505` machine runs its Cortex-M33 at 20 MHz, in the secure state
-// only.
+// only. Boards define the clock that they run at.
+#ifndef configCPU_CLOCK_HZ
 #define configCPU_CLOCK_HZ             20000000
+#endif
 #define configENABLE_TRUSTZONE         0
 #define configRUN_FREERTOS_SECURE_ONLY 1
 #define configENABLE_MPU               0
