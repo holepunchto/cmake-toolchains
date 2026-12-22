@@ -1,5 +1,7 @@
 include_guard()
 
+include("${CMAKE_CURRENT_LIST_DIR}/semihosting.cmake")
+
 # Runs executables under QEMU on top of the FreeRTOS kernel, so that tests can
 # run in place of on a board. Semihosting stands in for the console, the command
 # line and the exit status, which takes startup code of its own and a memory
@@ -9,9 +11,12 @@ function(use_qemu)
 
   find_program(qemu-system-${ARGV_SYSTEM} NAMES qemu-system-${ARGV_SYSTEM} REQUIRED)
 
-  append_flags_once(CMAKE_EXE_LINKER_FLAGS_INIT "-nostartfiles \"${CMAKE_SYSROOT}/lib/crt0-semihost.o\" -lsemihost")
-
-  append_flags_once(CMAKE_EXE_LINKER_FLAGS_INIT "-Wl,--defsym=__flash=${ARGV_FLASH},--defsym=__flash_size=${ARGV_FLASH_SIZE},--defsym=__ram=${ARGV_RAM},--defsym=__ram_size=${ARGV_RAM_SIZE}")
+  use_semihosting(
+    FLASH ${ARGV_FLASH}
+    FLASH_SIZE ${ARGV_FLASH_SIZE}
+    RAM ${ARGV_RAM}
+    RAM_SIZE ${ARGV_RAM_SIZE}
+  )
 
   set(CMAKE_EXE_LINKER_FLAGS_INIT "${CMAKE_EXE_LINKER_FLAGS_INIT}" PARENT_SCOPE)
 

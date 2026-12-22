@@ -86,6 +86,22 @@ Executables are linked with the startup code and memory layout of the machine in
 
 The kernel is downloaded when the project is configured. It provides the `freertos_kernel` target before the project adds any targets of its own. The `main()` of each executable runs as a task with a 64 KiB stack. The C library is thread-safe, and each task has its own `_Thread_local` storage.
 
+### Running FreeRTOS tests on a board
+
+The FreeRTOS toolchains can also run executables on a board, through a debug probe and [OpenOCD](https://openocd.org). Pass `-DFREERTOS_BOARD=<board>` in place of `-DFREERTOS_QEMU=ON`, and CTest will write each test to the flash of the board and run it there:
+
+```
+cmake -S . -B build --toolchain freertos-armv8m.cmake -DFREERTOS_BOARD=rp2350
+```
+
+| Toolchain         | Board    | Example                 | Clock   | Flash | RAM     | Debug probe |
+| :---------------- | :------- | :---------------------- | :------ | :---- | :------ | :---------- |
+| `freertos-armv8m` | `rp2350` | Raspberry Pi Pico 2     | 150 MHz | 4 MiB | 520 KiB | CMSIS-DAP   |
+
+As under QEMU, executables use semihosting for their console, command line and exit status, which OpenOCD provides. This requires `openocd` on `PATH`, built with support for the board.
+
+When the probe is attached to another machine, pass its SSH destination with `-DFREERTOS_OPENOCD_HOST=<destination>`. Each test is then copied there with `scp`, and OpenOCD runs there through `ssh`, which must work without a password prompt. When more than one probe is attached, pass the serial number of the one to use with `-DFREERTOS_OPENOCD_SERIAL=<serial>`.
+
 ## License
 
 Apache-2.0
