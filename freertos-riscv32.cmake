@@ -35,6 +35,10 @@ endforeach()
 # builds that link executables of their own still succeed.
 append_flags_once(CMAKE_EXE_LINKER_FLAGS_INIT "-Wl,--default-script=picolibc.ld")
 
+if(FREERTOS_QEMU AND FREERTOS_BOARD)
+  message(FATAL_ERROR "FREERTOS_QEMU and FREERTOS_BOARD are mutually exclusive")
+endif()
+
 if(FREERTOS_QEMU)
   include("${CMAKE_CURRENT_LIST_DIR}/freertos/qemu.cmake")
 
@@ -47,6 +51,34 @@ if(FREERTOS_QEMU)
     RAM 0x80400000
     RAM_SIZE 0x1000000
   )
+elseif(FREERTOS_BOARD STREQUAL "esp32c5")
+  include("${CMAKE_CURRENT_LIST_DIR}/freertos/openocd.cmake")
+
+  # The 16 MiB of flash that the boot ROM maps, after the 16 bytes of the boot
+  # header, and the SRAM below the stack of the boot ROM. The CLINT timer runs
+  # at 192 MHz with the clocks that the boot ROM leaves, and its interrupt goes
+  # through a CLIC. Only Espressif's OpenOCD supports the chip, and writes the
+  # flash as a raw image.
+  use_openocd(
+    PORT GCC_RISC_V
+    OPTIONS -c "set ESP_RTOS none" -f board/esp32c5-builtin.cfg
+    PROGRAM program_esp
+    BINARY 0x0
+    FLASH 0x42000010
+    FLASH_SIZE 0xfffff0
+    RAM 0x40800000
+    RAM_SIZE 0x5e5a0
+    DEFINITIONS
+      configCPU_CLOCK_HZ=192000000
+      configMTIME_BASE_ADDRESS=0x2000bff8
+      configMTIMECMP_BASE_ADDRESS=0x20004000
+      portasmHAS_CLIC=1
+    SOURCES "${CMAKE_CURRENT_LIST_DIR}/freertos/boards/esp32c5.c"
+  )
+
+  append_flags_once(CMAKE_EXE_LINKER_FLAGS_INIT "-Wl,--section-start=.esp32c5.boot=0x42000000")
+elseif(FREERTOS_BOARD)
+  message(FATAL_ERROR "Unknown FreeRTOS board '${FREERTOS_BOARD}'")
 endif()
 
 # Linking an executable takes the linker script and startup code of a board,

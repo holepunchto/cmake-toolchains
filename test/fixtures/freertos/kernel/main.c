@@ -14,7 +14,8 @@ static void
 worker(void *data) {
   local = 2;
 
-  for (int i = 0; i < 1000; i++) free(malloc(64 + i));
+  for (int i = 0; i < 1000; i++)
+    free(malloc(64 + i));
 
   printf("worker local=%d\n", local);
 
@@ -42,7 +43,8 @@ main(int argc, char *argv[]) {
 
     if (xTaskCreate(worker, "worker", 4096, NULL, tskIDLE_PRIORITY + 1, NULL) != pdPASS) return 1;
 
-    for (int i = 0; i < 1000; i++) free(malloc(64 + i));
+    for (int i = 0; i < 1000; i++)
+      free(malloc(64 + i));
 
     if (xSemaphoreTake(done, pdMS_TO_TICKS(1000)) != pdTRUE) return 1;
 

@@ -1,1 +1,2 @@
-int check(void) { return 0; }
+int
+check(void) { return 0; }

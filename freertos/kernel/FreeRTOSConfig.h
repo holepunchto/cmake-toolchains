@@ -13,8 +13,8 @@
 #define configUSE_IDLE_HOOK                     0
 #define configUSE_TICK_HOOK                     0
 
-#define configSUPPORT_DYNAMIC_ALLOCATION 1
-#define configSUPPORT_STATIC_ALLOCATION  1
+#define configSUPPORT_DYNAMIC_ALLOCATION    1
+#define configSUPPORT_STATIC_ALLOCATION     1
 #define configKERNEL_PROVIDED_STATIC_MEMORY 1
 
 #define configUSE_MUTEXES             1
@@ -39,11 +39,11 @@
 // embedders find how much stack they have.
 #define configUSE_TRACE_FACILITY 1
 
-#define INCLUDE_uxTaskPriorityGet        1
-#define INCLUDE_vTaskDelay               1
-#define INCLUDE_vTaskDelete              1
-#define INCLUDE_vTaskSuspend             1
-#define INCLUDE_xTaskGetSchedulerState   1
+#define INCLUDE_uxTaskPriorityGet         1
+#define INCLUDE_vTaskDelay                1
+#define INCLUDE_vTaskDelete               1
+#define INCLUDE_vTaskSuspend              1
+#define INCLUDE_xTaskGetSchedulerState    1
 #define INCLUDE_xTaskGetCurrentTaskHandle 1
 
 #ifndef __ASSEMBLER__
@@ -56,18 +56,25 @@ freertos_qemu_assert(const char *file, int line);
 
 #if defined(__riscv)
 
-// The CLINT of the `virt` machine, whose timer runs at 10 MHz.
-#define configCPU_CLOCK_HZ          10000000
-#define configMTIME_BASE_ADDRESS    0x0200bff8
+// The CLINT of the `virt` machine, whose timer runs at 10 MHz. Boards define
+// the timer that they have.
+#ifndef configCPU_CLOCK_HZ
+#define configCPU_CLOCK_HZ 10000000
+#endif
+#ifndef configMTIME_BASE_ADDRESS
+#define configMTIME_BASE_ADDRESS 0x0200bff8
+#endif
+#ifndef configMTIMECMP_BASE_ADDRESS
 #define configMTIMECMP_BASE_ADDRESS 0x02004000
-#define configISR_STACK_SIZE_WORDS  1024
+#endif
+#define configISR_STACK_SIZE_WORDS 1024
 
 #elif defined(__arm__)
 
 // The `mps2-an505` machine runs its Cortex-M33 at 20 MHz, in the secure state
 // only. Boards define the clock that they run at.
 #ifndef configCPU_CLOCK_HZ
-#define configCPU_CLOCK_HZ             20000000
+#define configCPU_CLOCK_HZ 20000000
 #endif
 #define configENABLE_TRUSTZONE         0
 #define configRUN_FREERTOS_SECURE_ONLY 1
@@ -80,9 +87,9 @@ freertos_qemu_assert(const char *file, int line);
 #define configMAX_SYSCALL_INTERRUPT_PRIORITY (5 << (8 - configPRIO_BITS))
 
 // The vector table of picolibc names the handlers of the port differently.
-#define SVC_Handler     arm_svc_isr
-#define PendSV_Handler  arm_pendsv_isr
-#define SysTick_Handler arm_systick_isr
+#define SVC_Handler                          arm_svc_isr
+#define PendSV_Handler                       arm_pendsv_isr
+#define SysTick_Handler                      arm_systick_isr
 
 #endif
 

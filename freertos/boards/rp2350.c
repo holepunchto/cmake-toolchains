@@ -47,27 +47,32 @@ rp2350__init_clocks(void) {
     rp2350__reg(XOSC_STARTUP) = 47 * 64; // About 64 ms
     rp2350__reg(XOSC_CTRL) = (0xfab << 12) | 0xaa0;
 
-    while (!(rp2350__reg(XOSC_STATUS) & (1u << 31))) continue;
+    while (!(rp2350__reg(XOSC_STATUS) & (1u << 31)))
+      continue;
   }
 
   // Run the system clock from the reference clock, and that from the crystal,
   // while the PLL is set up.
   rp2350__clear(CLOCKS_CLK_SYS_CTRL, 0x1);
-  while (rp2350__reg(CLOCKS_CLK_SYS_SELECTED) != 0x1) continue;
+  while (rp2350__reg(CLOCKS_CLK_SYS_SELECTED) != 0x1)
+    continue;
 
   rp2350__reg(CLOCKS_CLK_REF_CTRL) = 0x2;
-  while (rp2350__reg(CLOCKS_CLK_REF_SELECTED) != 0x4) continue;
+  while (rp2350__reg(CLOCKS_CLK_REF_SELECTED) != 0x4)
+    continue;
   rp2350__reg(CLOCKS_CLK_REF_DIV) = 1 << 16;
 
   rp2350__set(RESETS_RESET, RESETS_PLL_SYS);
   rp2350__clear(RESETS_RESET, RESETS_PLL_SYS);
-  while (!(rp2350__reg(RESETS_RESET_DONE) & RESETS_PLL_SYS)) continue;
+  while (!(rp2350__reg(RESETS_RESET_DONE) & RESETS_PLL_SYS))
+    continue;
 
   // 12 MHz * 125 / (5 * 2) = 150 MHz.
   rp2350__reg(PLL_SYS_CS) = 1;
   rp2350__reg(PLL_SYS_FBDIV_INT) = 125;
   rp2350__clear(PLL_SYS_PWR, (1u << 0) | (1u << 5));
-  while (!(rp2350__reg(PLL_SYS_CS) & (1u << 31))) continue;
+  while (!(rp2350__reg(PLL_SYS_CS) & (1u << 31)))
+    continue;
 
   rp2350__reg(PLL_SYS_PRIM) = (5 << 16) | (2 << 12);
   rp2350__clear(PLL_SYS_PWR, 1u << 3);
@@ -75,5 +80,6 @@ rp2350__init_clocks(void) {
   rp2350__reg(CLOCKS_CLK_SYS_CTRL) = 0x0;
   rp2350__reg(CLOCKS_CLK_SYS_DIV) = 1 << 16;
   rp2350__set(CLOCKS_CLK_SYS_CTRL, 0x1);
-  while (rp2350__reg(CLOCKS_CLK_SYS_SELECTED) != 0x2) continue;
+  while (rp2350__reg(CLOCKS_CLK_SYS_SELECTED) != 0x2)
+    continue;
 }
